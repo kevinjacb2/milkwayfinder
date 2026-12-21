@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en-AU" data-type="software" data-radius="soft" data-ground="sand" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Milky Way Planner: galactic core shoot planner for night photographers</title>
+<meta name="description" content="See where the galactic core sits in your sky tonight, what shape the band makes, and which hours are dark and moon-free enough to shoot.">
+<meta name="claude:search" content="A Milky Way photo shoot planner for night photographers. Pick a location and a night to see the galactic core in a live horizon view and an all-sky dome, whether the band is on the horizon, diagonal, vertical or overhead, the dark and moon-free shoot window, a night altitude chart, a shutter-speed helper and a 12-month season grid. Like a planisphere or astrophotography planning app.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Milky Way Planner: galactic core shoot planner for night photographers">
+<meta property="og:description" content="The core's height, direction and band shape for any night, with the dark, moon-free hours marked.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eef0f3">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #eef0f3; --p-surface: #e2e5ea; --p-ink: #0b0c0e; --p-muted: #5d6470;
+  --p-accent: #1f2de6; --p-accent-ink: #ffffff; --p-action: #1f2de6; --p-action-ink: #ffffff;
+  --p-inv-bg: #0b0c0e; --p-inv-surface: #17181a; --p-inv-ink: #eef0f3; --p-inv-muted: #8e8f92;
+  --p-inv-accent: #eef0f3; --p-inv-accent-ink: #0b0c0e; --p-inv-action: #eef0f3; --p-inv-action-ink: #0b0c0e;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
+<!-- page CSS: only what sits inside the visuals (the night windows: the live horizon, the planner, the chart, the season grid) -->
+<style>
+/* the night windows: one dark surface for every drawn sky, one 1px line, the page radius */
+.sky { --action: #7fb2ff; --sk-bg: #0a0f1f; --sk-panel: #111831; --sk-line: #232c4a; --sk-ink: #eef0f6; --sk-muted: #a3acc6; --sk-core: #ffcf9e; --sk-moon: #c3cde3;
+  background: var(--sk-bg); color: var(--sk-ink); border: 1px solid #1a2240; border-radius: var(--r-lg); overflow: hidden; font: 400 15px/1.45 var(--font-text); }
+.sky__bar { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px; border-bottom: 1px solid var(--sk-line); flex-wrap: wrap; }
+.sky__bar b { font-weight: 500; }
+.sky__bar .sp { flex: 1; }
+.sky__time { font: 500 15px/1 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 99px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.chip.good { background: #12392c; color: #8ff0bf; } .chip.mid { background: #3d2c14; color: #ffd6a8; } .chip.bad { background: #3d181b; color: #ffaaa1; }
+.sky svg text { font-family: var(--font-text); paint-order: stroke; stroke: var(--sk-bg); stroke-width: 4px; }
+.hero__window .sky .pano { display: block; width: 100%; height: 210px; }
+@media (max-width: 639px) { .hero__window .sky .pano { height: 170px; } .hero__window .sky__bar .loc { display: none; } }
+/* the hero's scrubber: one night, 6 pm to 6 am; the track is coloured by how well the core shows */
+.hero--centred .hero__window > .ly-piece.sky { bottom: var(--s-6); display: flex; flex-direction: column; }
+.hero__window .sky .pano { flex: 1 1 0; min-height: 110px; height: auto; }
+.scrub { display: flex; align-items: center; gap: 12px; padding: 4px 16px; border-top: 1px solid var(--sk-line); }
+.scrub__label { font-size: 13px; font-weight: 500; color: var(--sk-ink); }
+.scrub__t { font: 400 12px/1 var(--font-mono); color: var(--sk-muted); white-space: nowrap; }
+.scrub .slider { flex: 1 1 auto; margin: 0; min-width: 0; }
+.scrub__read { font-size: 13px; color: var(--sk-muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 639px) { .hero--centred .hero__window > .ly-piece.sky { bottom: var(--s-4); } .hero__window .sky .pano { height: auto; } .scrub { padding: 4px 12px; gap: 8px; } .hero__window .sky__bar .scrub__read { order: 9; flex-basis: 100%; } }
+
+/* the planner window: location bar, the nights list, the open night (the dome beside its readouts) */
+.app.sky { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); grid-template-rows: auto minmax(0, 1fr); margin-top: var(--s-7); }
+.app > .sky__bar { grid-column: 1 / -1; padding: 10px 16px; gap: 10px; }
+.ctl { display: grid; gap: 2px; font-size: 13px; color: var(--sk-muted); }
+.ctl select, .ctl input { height: 44px; font: 400 16px/1 var(--font-text); color: var(--sk-ink); background: var(--sk-panel); border: 1px solid var(--sk-line); border-radius: var(--r-sm); padding: 0 10px; min-width: 0; }
+.ctl--loc select { width: 15em; } .ctl--n input { width: 7.5em; } .ctl--tz select { width: 12em; } .ctl--d input { width: 10em; color-scheme: dark; }
+.app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app__pane + .app__pane { border-left: 1px solid var(--sk-line); }
+.nights { list-style: none; margin: 0; padding: 8px; display: grid; gap: 2px; align-content: start; }
+.nights li[hidden] { display: none; }
+.nights button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 9px 10px 9px 14px; border: 0; border-radius: 0; background: none; color: var(--sk-ink); text-align: left; cursor: pointer; font: inherit; min-height: 44px; box-shadow: inset 2px 0 0 transparent; }
+.nights button:hover { box-shadow: inset 2px 0 0 var(--sk-muted); }
+.nights button.is-on { box-shadow: inset 3px 0 0 var(--sk-core); }
+.nights button.is-on .d { color: var(--sk-core); }
+.nights .d { font-weight: 500; } .nights .h { font: 500 14px/1.4 var(--font-mono); color: var(--sk-core); white-space: nowrap; }
+.nights .bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: #1a2342; overflow: hidden; }
+.nights .bar i { display: block; height: 100%; background: var(--sk-core); }
+.nights .m { grid-column: 1 / -1; font-size: 13px; color: var(--sk-muted); }
+.night { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 20px 24px; align-items: start; }
+.domebox { position: relative; aspect-ratio: 1 / 1; width: 100%; max-height: 100%; }
+.domebox svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.clockrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 12px; }
+.clock { font: 500 var(--t-h2)/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cdate { color: var(--sk-muted); font-size: 14px; margin-top: 6px; }
+.slider { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; margin: 12px 0 4px; cursor: pointer; }
+.slider::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--trk, #1a2342); }
+.slider::-moz-range-track { height: 10px; border-radius: 5px; background: var(--trk, #1a2342); }
+.slider::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--sk-core); border: 4px solid var(--sk-bg); margin-top: -7px; }
+.slider::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--sk-core); border: 4px solid var(--sk-bg); }
+.steps { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.slabel { display: block; font-size: 13px; color: var(--sk-muted); margin-top: 16px; }
+.slabel + .slider { margin-top: 0; }
+.read { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; margin: 12px 0 0; }
+.read div { padding: 10px 0; border-top: 1px solid var(--sk-line); }
+.read dt { font-size: 13px; color: var(--sk-muted); }
+.read dd { margin: 0; font-weight: 500; font-size: 16px; line-height: 1.3; }
+.desc { margin: 14px 0 0; color: var(--sk-muted); font-size: 15px; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.sky { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } .night { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .read { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1023px) {
+  #planner .app.sky { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+  .app__pane--list { display: none; }
+  .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--sk-line); }
+}
+@media (max-width: 639px) {
+  .app__pane--list { display: none; }
+  .app__pane + .app__pane { border-top: 0; }
+  .night { grid-template-columns: minmax(0, 1fr); padding: 16px; gap: 16px; }
+  .domebox { max-width: 300px; margin: 0 auto; }
+  .read { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tl { display: inline-flex; align-items: center; min-height: 44px; }
+  .ctl--loc select, .ctl--tz select { width: 100%; } .ctl--loc, .ctl--tz { flex: 1 1 100%; } .ctl--n, .ctl--d { flex: 1 1 40%; } .ctl--n input, .ctl--d input { width: 100%; }
+}
+
+/* the chart window beside the night's plan */
+.chart.sky { display: flex; flex-direction: column; }
+.chart .fig { position: relative; flex: 1 1 auto; min-height: 300px; touch-action: none; }
+.chart .fig svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 16px 14px; font-size: 13px; color: var(--sk-muted); }
+.key span { display: inline-flex; align-items: center; gap: 6px; } .key i { width: 18px; height: 8px; border-radius: 2px; display: inline-block; }
+.tl { background: none; border: 0; border-bottom: 1px dashed currentColor; color: var(--action); padding: 0; font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap; }
+#tonight .rows li { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 13%, transparent); }
+#tonight .rows .rows__name { font-weight: 500; }
+@media (max-width: 639px) { #tonight .rows li { grid-template-columns: minmax(0, 1fr); } }
+
+/* the camera card under the statement */
+.cam { align-items: end; }
+.cam .field { display: grid; gap: 6px; align-self: end; } .cam label { font-size: 14px; color: var(--muted); }
+.cam input, .cam select { height: 48px; font: 400 16px/1 var(--font-text); padding: 0 12px; border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); border-radius: var(--r-sm); background: var(--bg); color: var(--ink); width: 100%; }
+.cam__out { margin: 0; font-size: 18px; line-height: 1.5; }
+@media (min-width: 640px) and (max-width: 1023px) { .night .domebox { max-width: 320px; } }
+@media (max-width: 639px) { #planner { --hm: 2; } #camera .cam { margin-top: var(--s-5) !important; } }
+@media (max-width: 1023px) { #tonight .grid.fill { flex: none; } #tonight .chart { margin-top: var(--s-6); } }
+@media (max-width: 639px) { .chart .fig { min-height: 240px; } }
+.cam__out b { font: 500 var(--t-stat)/1 var(--font-display); letter-spacing: var(--display-tracking); display: block; margin-bottom: 6px; }
+
+/* the season grid: darker squares hold more dark, moon-free hours with the core up */
+.seasonwin { margin-top: var(--s-6); display: flex; flex-direction: column; }
+.season { display: grid; grid-template-columns: 3.4em repeat(31, minmax(0, 1fr)); gap: 3px; padding: 16px 16px 4px; align-content: start; flex: 1 1 auto; }
+.season .mo { font-size: 13px; color: var(--sk-muted); line-height: 24px; white-space: nowrap; }
+.season .e { height: 24px; }
+.season i, .season button { height: 24px; border-radius: 3px; border: 0; padding: 0; display: block; position: relative; }
+.season button { cursor: pointer; }
+.season button:hover { outline: 1px solid var(--sk-ink); }
+.season .nm::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #0a0f1f; }
+.season .top { box-shadow: inset 0 0 0 2px var(--sk-ink); }
+.season .sel { outline: 2px solid #ff6f61; outline-offset: 1px; }
+#season > .wrap > .fill { flex: 1 1 0; min-height: 0; }
+.season i, .season .e { display: block; position: relative; }
+.season-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-4); }
+@media (max-width: 639px) { .season { gap: 2px; padding: 12px 8px 4px; grid-template-columns: 2.6em repeat(31, minmax(0, 1fr)); } .season i, .season .e { height: 16px; border-radius: 2px; } .season .mo { line-height: 16px; } .season .nm::after { width: 4px; height: 4px; margin: -2px; } }
+</style>
+</head>
+<body>
+<!-- type: software (a planning app for night photographers)
+     deal: hero centred, nav nav-split (dealt nav-cards: no photographs, dealt again), close close-type, footer footer-statement,
+           rhythm surface-pairs (#camera and #season on the surface), buttons arrow, mark arc, ground sand, effect grain-gradient (hero frame)
+     moments: letters-assemble in #camera (the statement) -->
+<header class="nav nav--split">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#planner">Planner <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3"><p class="t-label">Plan a night</p><a href="#planner">Sky dome<span>Core, moon and band at any time</span></a><a href="#tonight">Night chart<span>Heights through the night</span></a></div>
+            <div class="menu-col span-3"><p class="t-label">Plan a trip</p><a href="#season">Season grid<span>Twelve months of good nights</span></a><a href="#camera">Shutter speed<span>Longest exposure for your lens</span></a></div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#tonight">Tonight</a></div>
+      <div class="nav__item"><a class="nav__link" href="#camera">Camera</a></div>
+      <div class="nav__item"><a class="nav__link" href="#season">Season</a></div>
+    </nav>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Milky Way Planner</a>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#planner">Plan tonight's shoot</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#season"><span>Core season runs February to October</span><span class="muted">See your nights</span></a>
+        <h1 id="hero-h">Milky Way planner for photographers</h1>
+        <p class="hero__lead" style="color: var(--ink)">Pick one of 15 dark-sky sites or your own coordinates, then a night. It shows where the galactic core sits, the band's shape and the moon-free hours.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#planner">Plan tonight's shoot<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#season">See the season</a></div>
+      </div>
+      <div class="hero__window" data-fx="grain-gradient" data-fx-seed="7">
+        <div class="ly-piece sky">
+          <div class="sky__bar"><b id="hWhen">Now</b><span class="loc" id="hLoc"></span><span class="sp"></span><span class="scrub__read" id="hRead"></span><span class="sky__time" id="hTime">--:--</span><span class="chip" id="hVerdict"></span></div>
+          <svg class="pano" id="pano" role="img" aria-label="The horizon at the chosen time, with the Milky Way band, the galactic core and the moon"></svg>
+          <div class="scrub">
+            <label class="scrub__label" for="hSlider">Time</label>
+            <span class="scrub__t" id="hT0"></span>
+            <input class="slider" id="hSlider" type="range" min="0" max="144" step="1" value="0">
+            <span class="scrub__t" id="hT1"></span>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="planner" aria-labelledby="planner-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="planner-h">The planner's sky dome, any night</h2>
+        <p class="span-6 start-7">Choose a place and a night, then drag the time. The dome shows the core, the band and the moon from horizon to overhead; the list gives the next 30 nights with their usable hours.</p>
+      </div>
+      <div class="app ui sky fill" data-ui data-visual role="group" aria-label="Planner">
+        <form class="sky__bar" id="ctl" autocomplete="off">
+          <label class="ctl ctl--loc">Location<select id="loc"></select></label>
+          <label class="ctl ctl--n">Latitude<input id="lat" type="number" step="0.0001" min="-90" max="90" inputmode="decimal"></label>
+          <label class="ctl ctl--n">Longitude<input id="lon" type="number" step="0.0001" min="-180" max="180" inputmode="decimal"></label>
+          <label class="ctl ctl--tz">Time zone<select id="tz"></select></label>
+          <label class="ctl ctl--d">Night of<input id="date" type="date"></label>
+        </form>
+        <div class="app__pane app__pane--list"><ul class="nights" id="nights" aria-label="Coming nights"></ul></div>
+        <div class="app__pane app__pane--open ground-inverse">
+          <div class="night">
+            <div class="domebox"><svg id="dome" role="img" aria-label="All-sky view at the chosen time: horizon at the rim, overhead in the middle, north at top, east on the left"></svg></div>
+            <div>
+              <div class="clockrow"><div><div class="clock" id="clock">--:--</div><div class="cdate" id="cdate"></div></div><span class="chip" id="verdict"></span></div>
+              <label class="slabel" for="slider">Time of night, midday to midday</label>
+              <input class="slider" id="slider" type="range" min="0" max="288" step="1" value="120">
+              <div class="steps"><button class="btn btn--secondary" id="now" type="button">See it now</button><button class="btn btn--secondary" id="back" type="button">Back 15 min</button><button class="btn btn--secondary" id="fwd" type="button">Add 15 min</button><button class="btn btn--secondary" id="best" type="button">See the best time</button></div>
+              <dl class="read" id="read"></dl>
+              <p class="desc" id="desc"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tonight" aria-labelledby="tonight-h">
+    <div class="wrap">
+      <div class="grid fill">
+        <div class="span-5">
+          <h2 id="tonight-h">The night's plan, hour by hour</h2>
+          <ul class="rows" id="plan" style="margin-top: var(--s-6)"></ul>
+        </div>
+        <div class="chart sky ui span-6 start-7" role="img" aria-label="Height of the galactic core and the moon through the chosen night, with the shoot window marked">
+          <div class="sky__bar"><b>Through the night</b><span class="sp"></span><span class="sky__time" id="chDate"></span></div>
+          <div class="fig"><svg id="chart" aria-hidden="true"></svg></div>
+          <div class="key"><span><i style="background:#ffcf9e"></i>Core</span><span><i style="background:#c3cde3;opacity:.7"></i>Moon</span><span><i style="background:#2c2816"></i>Shoot window</span><span><i style="background:#1d2a5a"></i>Twilight</span><span><i style="background:#ff6f61"></i>Now</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="camera" data-moment="letters-assemble" aria-labelledby="camera-h">
+    <div class="wrap">
+      <h2 class="mo-la__type" id="camera-h">Shutter speed calculator</h2>
+      <p class="mo-la__sub measure" style="margin-top: var(--s-5); color: var(--ink)">The sky turns 15° an hour, so a long exposure smears stars into lines. Enter your lens and sensor for the longest shutter that keeps them points.</p>
+      <div class="grid cam" style="margin-top: var(--s-7)">
+        <div class="field span-3"><label for="fl">Lens focal length (mm)</label><input id="fl" type="number" min="8" max="400" value="20" inputmode="numeric"></div>
+        <div class="field span-3"><label for="crop">Sensor</label><select id="crop"><option value="1">Full frame</option><option value="1.5">APS-C 1.5×</option><option value="1.6">APS-C 1.6×</option><option value="2">Micro Four Thirds</option></select></div>
+        <p class="cam__out span-6 start-7" id="exp"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="season" aria-labelledby="season-h">
+    <div class="wrap">
+      <div class="season-head">
+        <h2 id="season-h">Twelve months of nights. <span class="muted">Brighter squares hold more shooting hours.</span></h2>
+        <button class="btn btn--secondary" id="next" type="button" hidden>See the next good night</button>
+      </div>
+      <div class="sky ui fill seasonwin" data-ui data-visual role="group" aria-label="Usable hours for each night of the next 12 months">
+        <div class="sky__bar"><b>Season</b><span id="sLoc"></span></div>
+        <div class="season" id="season-grid"></div>
+        <div class="key"><span><i style="background:#1a2240"></i>No usable time</span><span><i style="background:#8a7558"></i>About 3 hours</span><span><i style="background:#ffcf9e"></i>6 hours or more</span><span><i style="background:#1a2240;box-shadow:inset 0 0 0 2px #eef0f6"></i>Best night of the month</span><span><i style="background:#1a2240;position:relative"><b style="position:absolute;left:7px;top:1px;width:6px;height:6px;border-radius:50%;background:#fff"></b></i>New moon</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Plan your next dark-sky night</h2>
+        <p>Runs in your browser. Your location stays on your device.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="#planner">Plan tonight's shoot<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Milky Way Planner</a>
+          <p class="footer__lede">Galactic core positions, band shape and dark-sky hours for any place and night.</p>
+        </div>
+        <div class="span-3 footer__col"><h3>Planner</h3><ul><li><a href="#planner">Sky dome</a></li><li><a href="#tonight">Night chart</a></li></ul></div>
+        <div class="span-3 footer__col"><h3>Season</h3><ul><li><a href="#season">Season grid</a></li><li><a href="#camera">Shutter speed</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Milky Way Planner. Positions good to about half a degree; rise and set times assume a flat horizon.</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="#planner">Plan tonight's shoot</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const D=Math.PI/180;
+const sin=x=>Math.sin(x*D),cos=x=>Math.cos(x*D),tan=x=>Math.tan(x*D);
+const asin=x=>Math.asin(Math.max(-1,Math.min(1,x)))/D,atan2=(y,x)=>Math.atan2(y,x)/D;
+const norm=a=>(a%360+360)%360;
+const days=t=>t/864e5-10957.5;
+const OB=23.4397;
+function altaz(ra,dec,t,la,lo){const H=280.46061837+360.98564736629*days(t)+lo-ra;
+  return{alt:asin(sin(la)*sin(dec)+cos(la)*cos(dec)*cos(H)),az:norm(atan2(sin(H),cos(H)*sin(la)-tan(dec)*cos(la))+180)}}
+function eq(l,b){return{ra:norm(atan2(sin(l)*cos(OB)-tan(b)*sin(OB),cos(l))),dec:asin(sin(b)*cos(OB)+cos(b)*sin(OB)*sin(l))}}
+function prec(ra,dec,yr){return{ra:ra+(3.075+1.336*sin(ra)*tan(dec))*yr/240,dec:dec+20.04*cos(ra)*yr/3600}}
+function gal(l,b,yr){const x=122.93192-l,dp=27.12825;
+  const dec=asin(sin(b)*sin(dp)+cos(b)*cos(dp)*cos(x));
+  const ra=norm(192.85948+atan2(cos(b)*sin(x),sin(b)*cos(dp)-cos(b)*sin(dp)*cos(x)));return prec(ra,dec,yr)}
+function sky(t,la,lo){const d=days(t),yr=d/365.25;
+  const M=357.5291+0.98560028*d,ls=norm(M+1.9148*sin(M)+0.02*sin(2*M)+0.0003*sin(3*M)+282.9372);
+  const se=eq(ls,0),sun=altaz(se.ra,se.dec,t,la,lo);
+  const L=218.316+13.176396*d,Mm=134.963+13.064993*d,F=93.272+13.22935*d,E=297.85+12.190749*d;
+  const ml=norm(L+6.289*sin(Mm)-1.274*sin(Mm-2*E)+0.658*sin(2*E)-0.186*sin(M)-0.059*sin(2*Mm-2*E)-0.057*sin(Mm-2*E+M)+0.053*sin(Mm+2*E)+0.046*sin(2*E-M)+0.041*sin(Mm-M)-0.035*sin(E)-0.031*sin(Mm+M));
+  const mb=5.128*sin(F),me=eq(ml,mb),moon=altaz(me.ra,me.dec,t,la,lo);
+  moon.alt-=0.95*cos(moon.alt);
+  const el=norm(ml-ls);moon.illum=(1-cos(el)*cos(mb))/2;moon.wax=el<180;
+  const g=gal(0,0,yr),core=altaz(g.ra,g.dec,t,la,lo);
+  return{t,sun,moon,core,yr}}
+function tilt(t,la,lo,yr){const a=gal(-6,0,yr),b=gal(6,0,yr),p=altaz(a.ra,a.dec,t,la,lo),q=altaz(b.ra,b.dec,t,la,lo);
+  let dz=norm(q.az-p.az);if(dz>180)dz-=360;const k=Math.abs(atan2(q.alt-p.alt,dz*cos((p.alt+q.alt)/2)));return k>90?180-k:k}
+const PTS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const compass=az=>PTS[Math.round(az/22.5)%16];
+
+const fmtC={};
+function fmt(tz,o){const k=tz+JSON.stringify(o);return fmtC[k]||(fmtC[k]=new Intl.DateTimeFormat('en-AU',{timeZone:tz,...o}))}
+function parts(t,tz){const o={};for(const p of fmt(tz,{hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(t))o[p.type]=+p.value;if(o.hour===24)o.hour=0;return o}
+function offset(t,tz){const o=parts(t,tz);return Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute,o.second)-Math.floor(t/1e3)*1e3}
+function l2u(ds,h,tz){const[y,m,d]=ds.split('-').map(Number),g=Date.UTC(y,m-1,d,h);let t=g-offset(g,tz);return g-offset(t,tz)}
+const pad=n=>String(n).padStart(2,'0');
+function addDays(ds,n){const[y,m,d]=ds.split('-').map(Number),u=new Date(Date.UTC(y,m-1,d+n));return u.getUTCFullYear()+'-'+pad(u.getUTCMonth()+1)+'-'+pad(u.getUTCDate())}
+function nightOf(t,tz){const o=parts(t,tz),ds=o.year+'-'+pad(o.month)+'-'+pad(o.day);return o.hour<12?addDays(ds,-1):ds}
+const fT=t=>fmt(st.tz,{hour:'numeric',minute:'2-digit'}).format(t).replace(' ',' ');
+const fD=ds=>{const[y,m,d]=ds.split('-').map(Number);return fmt('UTC',{weekday:'short',day:'numeric',month:'short'}).format(Date.UTC(y,m-1,d,12))};
+const fDur=ms=>{const m=Math.round(ms/6e4);return((m>=60?Math.floor(m/60)+' h ':'')+(m%60?m%60+' min':'')).trim()};
+
+const LOCS=[
+ ['Warrumbungle National Park, NSW',-31.277,149.003,'Australia/Sydney'],
+ ['Blue Mountains, NSW',-33.70,150.31,'Australia/Sydney'],
+ ['Grampians, VIC',-37.15,142.50,'Australia/Melbourne'],
+ ['Mornington Peninsula, VIC',-38.49,144.88,'Australia/Melbourne'],
+ ['Lamington, QLD',-28.23,153.13,'Australia/Brisbane'],
+ ['Flinders Ranges, SA',-31.50,138.60,'Australia/Adelaide'],
+ ['Uluru, NT',-25.34,131.04,'Australia/Darwin'],
+ ['Pinnacles, WA',-30.60,115.16,'Australia/Perth'],
+ ['Cradle Mountain, TAS',-41.68,145.95,'Australia/Hobart'],
+ ['Lake Tekapo, New Zealand',-44.00,170.48,'Pacific/Auckland'],
+ ['Atacama Desert, Chile',-22.91,-68.20,'America/Santiago'],
+ ['Death Valley, USA',36.50,-117.08,'America/Los_Angeles'],
+ ['La Palma, Canary Islands',28.76,-17.89,'Atlantic/Canary'],
+ ['Hanle, Ladakh, India',32.78,78.96,'Asia/Kolkata'],
+ ['Wadi Rum, Jordan',29.57,35.42,'Asia/Amman']];
+
+let saved={};try{saved=JSON.parse(localStorage.getItem('mwp')||'{}')}catch(e){}
+const myTz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+let i0=LOCS.findIndex(l=>l[3]===myTz);if(i0<0)i0=0;
+const st={loc:saved.loc??String(i0),lat:saved.lat??LOCS[i0][1],lon:saved.lon??LOCS[i0][2],tz:saved.tz??LOCS[i0][3],date:'',t:Date.now(),live:true,A:null,best:null};
+function save(){try{localStorage.setItem('mwp',JSON.stringify({loc:st.loc,lat:st.lat,lon:st.lon,tz:st.tz}))}catch(e){}}
+const locName=()=>st.loc==='custom'?`${(+st.lat).toFixed(2)}°, ${(+st.lon).toFixed(2)}°`:LOCS[+st.loc][0];
+
+const STARS=[];{let s=20261210;const r=()=>(s=s*16807%2147483647)/2147483647,gs=()=>(r()+r()+r()-1.5)*1.4;
+  for(let i=0;i<520;i++){const m=r()**3;STARS.push({ra:r()*360,dec:asin(2*r()-1),r:+(0.5+m*1.6).toFixed(2),o:0.35+m*0.65})}
+  for(let i=0;i<560;i++){const l=gs()*45,b=gs()*4*(1+Math.abs(l)/60),e=gal(l,b,0),m=r()**4;STARS.push({ra:e.ra,dec:e.dec,r:+(0.4+m*1.1).toFixed(2),o:0.3+m*0.6})}}
+
+function analyse(ds,step){const t0=l2u(ds,12,st.tz),t1=l2u(addDays(ds,1),12,st.tz),S=[];
+  for(let t=t0;t<=t1;t+=step*6e4){const s=sky(t,st.lat,st.lon);s.dark=s.sun.alt<-18;s.moonOK=s.moon.alt<0||s.moon.illum<.15;s.use=s.dark&&s.moonOK&&s.core.alt>10;S.push(s)}
+  return{t0,t1,S}}
+function cross(S,f){const out=[];for(let i=1;i<S.length;i++){const a=f(S[i-1]),b=f(S[i]);if((a<0)!==(b<0))out.push({t:S[i-1].t+(S[i].t-S[i-1].t)*a/(a-b),up:b>=0,s:S[i]})}return out}
+
+function shape(s){const c=s.core;if(c.alt<-1)return['Below horizon','The core is under the horizon at this moment. Parts of the band may show, but not its bright centre.'];
+  const tl=tilt(s.t,st.lat,st.lon,s.yr),dir=compass(c.az),rising=sky(s.t+6e5,st.lat,st.lon).core.alt>c.alt;
+  if(c.alt>=65)return['Overhead','The band runs almost straight overhead. Point the camera up or shoot a vertical panorama.'];
+  if(c.alt<12)return[rising?'Rising':'Setting',`The core sits low in the ${dir}${tl>55?' with the band standing upright':' with the band lying along the horizon'}. Frame it with a foreground.`];
+  if(tl>60)return['Vertical pillar',`The band climbs straight up from the ${dir} horizon. Shoot in portrait.`];
+  if(tl>30)return['Diagonal',`The band slants across the ${dir} sky. Works in landscape or portrait.`];
+  return['Low arch',`The band arches across the sky with the core in the ${dir}. Shoot it as a wide panorama.`]}
+function verdict(s){const p=Math.round(s.moon.illum*100);
+  if(s.sun.alt>-0.8)return['Daylight','bad'];if(s.sun.alt>-12)return['Twilight, too bright','bad'];if(s.sun.alt>-18)return['Astronomical twilight','mid'];
+  if(s.core.alt<0)return['Core below horizon','bad'];if(s.moon.alt>0&&s.moon.illum>=.15)return[`Moon up, ${p}% lit`,'mid'];
+  if(s.core.alt<10)return['Core low, expect haze','mid'];return['Good to shoot','good']}
+const sunName=a=>a>-0.8?'Day':a>-6?'Civil twilight':a>-12?'Nautical twilight':a>-18?'Astro twilight':'Night';
+const phase=(i,w)=>i<.03?'New moon':i>.97?'Full moon':(i<.4?(w?'Waxing crescent':'Waning crescent'):i<.6?(w?'First quarter':'Last quarter'):(w?'Waxing gibbous':'Waning gibbous'));
+const skyCols=['#3f68a8','#2a427c','#17224c','#0d1432','#060914'],rimCols=['#8fb0dc','#5d74ad','#2d3a6c','#1a2448','#111a36'];
+const cls=a=>a>-0.8?0:a>-6?1:a>-12?2:a>-18?3:4;
+const f1=v=>v.toFixed(1);
+const darkness=s=>Math.max(0,Math.min(1,(-s.sun.alt-5)/13))*(s.moon.alt>0?1-.6*s.moon.illum:1);
+const grads=(sk,id)=>`<radialGradient id="bh${id}"><stop offset="0" stop-color="#b9c6ea" stop-opacity=".9"/><stop offset="1" stop-color="#b9c6ea" stop-opacity="0"/></radialGradient>
+  <radialGradient id="bw${id}"><stop offset="0" stop-color="#ffe2c2"/><stop offset="1" stop-color="#ffcf9e" stop-opacity="0"/></radialGradient>
+  <radialGradient id="dl${id}"><stop offset="0" stop-color="${sk}"/><stop offset="1" stop-color="${sk}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="cg${id}"><stop offset="0" stop-color="#fff8ec"/><stop offset=".3" stop-color="#ffd6ab" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf9e" stop-opacity="0"/></radialGradient>`;
+function moonPath(x,y,r,i,w){const rx=r*Math.abs(2*i-1),g=i>.5;
+  return`M${x} ${y-r}A${r} ${r} 0 0 ${w?1:0} ${x} ${y+r}A${rx} ${r} 0 0 ${w?(g?1:0):(g?0:1)} ${x} ${y-r}Z`}
+/* the sky's contents for any projection P(alt,az) -> [x,y] or null; k scales the band to the drawing */
+function skyBody(s,P,k,id,sk){const yr=s.yr,t=s.t,la=st.lat,lo=st.lon,dark=darkness(s);let h='';
+  if(dark>.03){for(const o of STARS){const e=prec(o.ra,o.dec,yr),p=altaz(e.ra,e.dec,t,la,lo);if(p.alt<0)continue;const xy=P(p.alt,p.az);if(!xy)continue;
+      h+=`<circle cx="${f1(xy[0])}" cy="${f1(xy[1])}" r="${o.r}" fill="#fff" opacity="${(o.o*dark*Math.min(1,.25+p.alt/25)).toFixed(2)}"/>`}
+    const pts=[];for(let l=-180;l<180;l+=2){const e=gal(l,0,yr),p=altaz(e.ra,e.dec,t,la,lo);if(p.alt<-12)continue;const xy=P(p.alt,p.az);if(xy)pts.push([l,xy,p.alt])}
+    for(const[l,[x,y],a]of pts){const g=Math.exp(-((l/48)**2));h+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(k*(.07+.07*g))}" fill="url(#bh${id})" opacity="${((.07+.16*g)*dark*Math.min(1,.35+a/30)).toFixed(3)}"/>`}
+    for(const[l,[x,y],a]of pts){const g=Math.exp(-((l/38)**2));if(g<.05)continue;h+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(k*(.03+.05*g))}" fill="url(#bw${id})" opacity="${(.5*g*dark*Math.min(1,.35+a/30)).toFixed(3)}"/>`}
+    for(let l=-24;l<=44;l+=2){const e=gal(l,1.2,yr),p=altaz(e.ra,e.dec,t,la,lo);if(p.alt<-5)continue;const xy=P(p.alt,p.az);if(!xy)continue;const g=Math.exp(-((l/30)**2));
+      h+=`<circle cx="${f1(xy[0])}" cy="${f1(xy[1])}" r="${f1(k*.024)}" fill="url(#dl${id})" opacity="${(.55*g*dark).toFixed(2)}"/>`}}
+  if(s.core.alt>-4){const xy=P(s.core.alt,s.core.az);if(xy)h+=`<circle cx="${f1(xy[0])}" cy="${f1(xy[1])}" r="${f1(k*.085)}" fill="url(#cg${id})" opacity="${(.25+.75*Math.max(dark,.15)).toFixed(2)}"/>`}
+  if(s.moon.alt>-1){const xy=P(Math.max(0,s.moon.alt),s.moon.az);if(xy)h+=`<circle cx="${f1(xy[0])}" cy="${f1(xy[1])}" r="${f1(k*.11)}" fill="#dfe6f5" opacity="${(.08+.2*s.moon.illum).toFixed(2)}"/><circle cx="${f1(xy[0])}" cy="${f1(xy[1])}" r="10" fill="#2a3350"/><path d="${moonPath(+f1(xy[0]),+f1(xy[1]),10,s.moon.illum,s.moon.wax)}" fill="#c3cde3"/>`}
+  if(s.sun.alt>-1){const xy=P(Math.max(0,s.sun.alt),s.sun.az);if(xy)h+=`<circle cx="${f1(xy[0])}" cy="${f1(xy[1])}" r="14" fill="#ffe27a"/>`}
+  return h}
+function labels(s,P,cx){let h='';
+  if(s.core.alt>-4){const xy=P(s.core.alt,s.core.az);if(xy){const rt=xy[0]<cx;h+=`<text x="${f1(xy[0]+(rt?18:-18))}" y="${f1(xy[1]-12)}" text-anchor="${rt?'start':'end'}" font-size="14" font-weight="500" fill="#ffcf9e">Core ${Math.round(s.core.alt)}°</text>`}}
+  if(s.moon.alt>-1){const xy=P(Math.max(0,s.moon.alt),s.moon.az);if(xy){const rt=xy[0]<cx;h+=`<text x="${f1(xy[0]+(rt?16:-16))}" y="${f1(xy[1]+22)}" text-anchor="${rt?'start':'end'}" font-size="13" fill="#c3cde3">Moon ${Math.round(s.moon.illum*100)}%</text>`}}
+  return h}
+
+/* the hero: the live horizon, a 360° (phone 200°) strip from the ground to overhead */
+let ridge=null,heroC=null;
+/* the moment the hero shows: now when the sky is dark, else tonight's best moment or the next night that has one */
+function heroMoment(){const now=Date.now(),key=st.lat+','+st.lon+','+st.tz;
+  if(sky(now,st.lat,st.lon).sun.alt<=-12)return{t:now,label:'Now'};
+  if(heroC&&heroC.key===key&&heroC.t>now)return heroC;
+  const d0=nightOf(now,st.tz);
+  for(let i=0;i<200;i++){const ds=addDays(d0,i),A=analyse(ds,15);let b=null;for(const s of A.S)if(s.use&&s.t>now&&(!b||s.core.alt>b.core.alt))b=s;
+    if(b)return heroC={t:b.t,label:i===0?'Tonight':fD(ds),key}}
+  return{t:now,label:'Now'}}
+/* the hero's night: 6 pm to 6 am around the hero moment, sampled every 5 min for the slider and its track */
+let hn=null;
+function heroNight(){const hm=heroMoment(),ds=nightOf(hm.t,st.tz),key=st.lat+','+st.lon+','+st.tz+','+ds;
+  if(hn&&hn.key===key)return hn;
+  const t0=l2u(ds,18,st.tz),t1=l2u(addDays(ds,1),6,st.tz),S=[];
+  for(let i=0;i<=144;i++){const s=sky(t0+i*3e5,st.lat,st.lon);s.use=s.sun.alt<-18&&(s.moon.alt<0||s.moon.illum<.15)&&s.core.alt>10;S.push(s)}
+  const t=Math.min(t1,Math.max(t0,hm.t)),best=S.reduce((b,s)=>s.use&&(!b||s.core.alt>b.core.alt)?s:b,null);
+  hn={key,ds,t0,t1,S,t,user:false,label:hm.label,c:Math.round(sky(best?best.t:t,st.lat,st.lon).core.az/45)*45};
+  const col=s=>s.use?'#5fd39a':s.core.alt>10&&s.sun.alt<-6?'#8a6a3c':'#1a2342';
+  let g=[];S.forEach((s,i)=>{const a=(i/144*100).toFixed(2),b=((i+1)/144*100).toFixed(2);g.push(`${col(s)} ${a}% ${b}%`)});
+  const sl=$('#hSlider');sl.style.setProperty('--trk',`linear-gradient(90deg,${g.join(',')})`);sl.value=Math.round((hn.t-t0)/3e5);
+  $('#hT0').textContent=fT(t0);$('#hT1').textContent=fT(t1);
+  return hn}
+function drawPano(){const S=$('#pano');if(!S)return;const W=S.clientWidth,H=S.clientHeight;if(!W)return;const n=heroNight();
+  if(!n.user){const hm=heroMoment();n.t=Math.min(n.t1,Math.max(n.t0,hm.t));$('#hSlider').value=Math.round((n.t-n.t0)/3e5)}
+  const hm={t:n.t,label:n.user?(nightOf(Date.now(),st.tz)===n.ds?'Tonight':fD(n.ds)):n.label},s=sky(hm.t,st.lat,st.lon);
+  const s2=sky(hm.t+6e5,st.lat,st.lon);
+  $('#hRead').textContent=s.core.alt<0?'Core below the horizon':`Core ${Math.round(s.core.alt)}° ${PTS[Math.round(s.core.az/22.5)%16]}, ${s2.core.alt>s.core.alt?'rising':'setting'}`;
+  const span=W<520?200:360,c=n.c,hz=H-34,ppd=W/span,sk=skyCols[cls(s.sun.alt)],rim=rimCols[cls(s.sun.alt)];
+  const P=(a,z)=>{let dx=norm(z-c+180)-180;if(Math.abs(dx)>span/2+8)return null;return[W/2+dx*ppd,hz-a/90*(hz-8)]};
+  if(!ridge){ridge=[];let q=11;const r=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<=72;i++)ridge.push(r())}
+  let h=`<defs><linearGradient id="psg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk}"/><stop offset="1" stop-color="${rim}"/></linearGradient>${grads(sk,'p')}</defs><rect width="${W}" height="${H}" fill="url(#psg)"/>`;
+  h+=skyBody(s,P,90*ppd*.9,'p',sk);
+  let d=`M0 ${H}`;for(let i=0;i<=72;i++){const x=i/72*W,y=hz-4-ridge[i]*10-(Math.sin(i/5)+1)*4;d+=`L${f1(x)} ${f1(y)}`}d+=`L${W} ${H}Z`;
+  h+=`<path d="${d}" fill="#05070e"/><line x1="0" x2="${W}" y1="${hz}" y2="${hz}" stroke="#fff" stroke-opacity=".08"/>`;
+  for(let z=0;z<360;z+=45){const xy=P(10,z);if(!xy||xy[0]<14||xy[0]>W-14)continue;const n=PTS[z/22.5];h+=`<text x="${f1(xy[0])}" y="${H-10}" text-anchor="middle" font-size="13" font-weight="${z%90?400:500}" fill="${z%90?'#a3acc6':'#eef0f6'}">${n}</text>`}
+  h+=labels(s,P,W*.7);S.innerHTML=h;
+  $('#hWhen').textContent=hm.label;$('#hTime').textContent=fT(hm.t);$('#hLoc').textContent=locName();const[v,k]=verdict(s),e=$('#hVerdict');e.textContent=v;e.className='chip '+k}
+
+/* the planner's dome */
+function drawDome(){const S=$('#dome'),W=Math.min(S.clientWidth,S.clientHeight);if(!W)return;const s=st.s;
+  const cx=S.clientWidth/2,cy=S.clientHeight/2,R=W/2-24,P=(a,z)=>{const r=R*(90-a)/90;return[cx-r*sin(z),cy-r*cos(z)]};
+  const k=cls(s.sun.alt),sk=skyCols[k];
+  let h=`<defs><clipPath id="cl"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath><radialGradient id="sg"><stop offset=".55" stop-color="${sk}"/><stop offset="1" stop-color="${rimCols[k]}"/></radialGradient>${grads(sk,'d')}</defs>
+  <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#sg)"/><g clip-path="url(#cl)">`;
+  h+=skyBody(s,P,R,'d',sk);
+  for(const a of[30,60])h+=`<circle cx="${cx}" cy="${cy}" r="${f1(R*(90-a)/90)}" fill="none" stroke="#fff" stroke-opacity=".13" stroke-dasharray="3 5"/>`;
+  h+=`<path d="M${cx} ${cy-R}V${cy+R}M${cx-R} ${cy}H${cx+R}" stroke="#fff" stroke-opacity=".07"/></g><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#232c4a" stroke-width="2"/>`;
+  for(const[z,n]of[[0,'N'],[90,'E'],[180,'S'],[270,'W']]){const r=R+13;h+=`<text x="${f1(cx-r*sin(z))}" y="${f1(cy-r*cos(z)+5)}" text-anchor="middle" font-size="14" font-weight="500" fill="#eef0f6">${n}</text>`}
+  for(const a of[30,60])h+=`<text x="${cx+4}" y="${f1(cy-R*(90-a)/90-4)}" font-size="13" fill="#a3acc6">${a}°</text>`;
+  h+=labels(s,P,cx+R*.45);S.innerHTML=h}
+
+/* the night: events and plan */
+function buildNight(){const A=analyse(st.date,5),S=A.S;st.A=A;
+  const runs=[];let r=null;for(const s of S){if(s.use){if(!r)runs.push(r={a:s.t,b:s.t});r.b=s.t}else r=null}
+  let b=null;for(const s of S)if(s.use&&(!b||s.core.alt>b.core.alt))b=s;st.best=b?b.t:null;
+  const darkS=S.filter(s=>s.sun.alt<-6);st.xr=darkS.length?[Math.max(A.t0,darkS[0].t-54e5),Math.min(A.t1,darkS[darkS.length-1].t+54e5)]:[A.t0,A.t1];
+  const tb=t=>`<button class="tl" type="button" data-t="${t}">${fT(t)}</button>`;
+  const dk=cross(S,s=>-18-s.sun.alt),co=cross(S,s=>s.core.alt),mo=cross(S,s=>s.moon.alt),items=[];
+  const ds=dk.find(e=>e.up),de=dk.find(e=>!e.up&&(!ds||e.t>ds.t));
+  items.push(['Full darkness',ds||de?`${ds?tb(ds.t):'from midday'} to ${de?tb(de.t):'midday'}`:S[144].dark?'Dark all night':'No full darkness tonight. The sun stays above −18°.']);
+  let why='';if(!runs.length){why=!S.some(s=>s.dark)?'None. The sky never gets fully dark.':!S.some(s=>s.dark&&s.core.alt>10)?'None. The core stays under 10° while it’s dark.':'None. Moonlight washes out the core while it’s up.'}
+  items.push(['Shoot window',runs.length?runs.map(r=>`${tb(r.a)} to ${tb(r.b)}, ${fDur(r.b-r.a)}`).join('<br>'):why]);
+  if(b){const sh=shape(b);items.push(['Best moment',`${tb(b.t)} core ${Math.round(b.core.alt)}° up in the ${compass(b.core.az)}, ${sh[0].toLowerCase()}`])}
+  if(runs.length){const f=S.find(s=>s.use),l=[...S].reverse().find(s=>s.use),low=f.core.alt<25?f:l.core.alt<25?l:null;
+    items.push(['Horizon shot',low?`${tb(low.t)} core ${Math.round(low.core.alt)}° up in the ${compass(low.core.az)}`:'The core is already high when the window opens.'])}
+  items.push(['Galactic core',co.length?co.map(e=>`${e.up?'rises':'sets'} ${tb(e.t)} ${compass(e.s.core.az)}`).join(', '):S[144].core.alt>0?'Above the horizon all night':'Below the horizon all night']);
+  const mid=S[144].moon;items.push(['Moon',`${phase(mid.illum,mid.wax)}, ${Math.round(mid.illum*100)}% lit${mo.length?', '+mo.map(e=>`${e.up?'rises':'sets'} ${tb(e.t)}`).join(', '):mid.alt>0?', up all night':', down all night'}`]);
+  $('#plan').innerHTML=items.map(([k,v])=>`<li><span class="rows__name">${k}</span><span>${v}</span></li>`).join('');
+  $('#chDate').textContent=fD(st.date);
+  const cols=['#4a6fae','#2c4580','#1b2754','#111a3a','#0a0f22'],stops=[];
+  for(let i=0;i<S.length;i+=6)stops.push(`${cols[cls(S[i].sun.alt)]} ${(i/(S.length-1)*100).toFixed(1)}%`);
+  $('#slider').style.setProperty('--trk',`linear-gradient(90deg,${stops.join(',')})`)}
+
+let cm=null;
+function drawChart(){const S=$('#chart'),W=S.clientWidth,H=S.clientHeight;if(!W||!st.A)return;const A=st.A,m={l:40,r:14,t:16,b:30},[xa,xb]=st.xr;
+  const X=t=>m.l+(t-xa)/(xb-xa)*(W-m.l-m.r),Y=a=>m.t+(90-Math.max(-25,Math.min(90,a)))/115*(H-m.t-m.b);cm={m,W,xa,xb};
+  const cols=['#2c4a80','#1d2a5a','#16214a','#0f1633','#0a0f1f'];let h='',sw=X(xa+3e5)-X(xa)+.6;
+  for(const s of A.S){if(s.t<xa||s.t>=xb)continue;h+=`<rect x="${X(s.t).toFixed(1)}" y="${m.t}" width="${sw.toFixed(1)}" height="${H-m.t-m.b}" fill="${s.use?'#2c2816':cols[cls(s.sun.alt)]}"/>`}
+  for(const a of[0,30,60,90])h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(a)}" y2="${Y(a)}" stroke="#fff" stroke-opacity="${a?.1:.45}"/><text x="${m.l-6}" y="${Y(a)+4}" text-anchor="end" font-size="13" fill="#a3acc6">${a}°</text>`;
+  const off=offset(xa,st.tz),stp=(W<520?3:1)*36e5;for(let t=Math.ceil((xa+off)/36e5)*36e5-off;t<=xb;t+=stp){const x=X(t);
+    h+=`<line x1="${x}" x2="${x}" y1="${H-m.b}" y2="${H-m.b+5}" stroke="#a3acc6"/><text x="${x}" y="${H-8}" text-anchor="middle" font-size="13" fill="#a3acc6">${fmt(st.tz,{hour:'numeric'}).format(t).replace(' ','')}</text>`}
+  const vis=A.S.filter(s=>s.t>=xa&&s.t<=xb),path=f=>vis.map((s,i)=>(i?'L':'M')+X(s.t).toFixed(1)+' '+Y(f(s)).toFixed(1)).join('');
+  h+=`<path d="${path(s=>s.moon.alt)}" fill="none" stroke="#c3cde3" stroke-width="2" stroke-dasharray="6 4" opacity="${(.35+.6*A.S[144].moon.illum).toFixed(2)}"/><path d="${path(s=>s.core.alt)}" fill="none" stroke="#ffcf9e" stroke-width="3"/>`;
+  const cmax=vis.reduce((a,b)=>b.core.alt>a.core.alt?b:a,vis[0]),mmax=vis.reduce((a,b)=>b.moon.alt>a.moon.alt?b:a,vis[0]);
+  if(cmax.core.alt>-20)h+=`<text x="${Math.max(m.l+24,Math.min(W-m.r-20,X(cmax.t)))}" y="${Y(cmax.core.alt)-10}" text-anchor="middle" font-size="13" font-weight="500" fill="#ffcf9e">Core</text>`;
+  if(mmax.moon.alt>-20)h+=`<text x="${Math.max(m.l+24,Math.min(W-m.r-20,X(mmax.t)))}" y="${Y(mmax.moon.alt)-10}" text-anchor="middle" font-size="13" fill="#c3cde3">Moon</text>`;
+  const now=Date.now();if(now>=xa&&now<=xb)h+=`<line x1="${X(now)}" x2="${X(now)}" y1="${m.t}" y2="${H-m.b}" stroke="#ff6f61" stroke-width="2"/>`;
+  if(st.t>=xa&&st.t<=xb){const x=X(st.t);h+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" stroke="#fff" stroke-opacity=".8"/><circle cx="${x}" cy="${Y(st.s.core.alt)}" r="6" fill="#ffcf9e" stroke="#0a0f1f" stroke-width="2"/>`}
+  S.innerHTML=h}
+
+function render(){st.s=sky(st.t,st.lat,st.lon);const s=st.s;
+  $('#clock').textContent=fT(st.t);
+  $('#cdate').textContent=fmt(st.tz,{weekday:'long',day:'numeric',month:'long'}).format(st.t)+(st.live?' · live':'');
+  const[v,c]=verdict(s),el=$('#verdict');el.textContent=v;el.className='chip '+c;
+  $('#slider').value=Math.round((st.t-st.A.t0)/3e5);
+  const sh=shape(s),m=s.moon;
+  const rows=[['Core height',`${Math.round(s.core.alt)}°`],['Core bearing',`${compass(s.core.az)} ${Math.round(s.core.az)}°`],['Band shape',sh[0]],['Sun',`${Math.round(s.sun.alt)}°, ${sunName(s.sun.alt).toLowerCase()}`],['Moon',`${Math.round(m.illum*100)}%, ${m.alt>0?Math.round(m.alt)+'° up':'down'}`],['Phase',phase(m.illum,m.wax)]];
+  $('#read').innerHTML=rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('#desc').textContent=sh[1];$('#now').setAttribute('aria-pressed',st.live);
+  for(const b of document.querySelectorAll('#nights button'))b.classList.toggle('is-on',b.dataset.d===st.date);
+  drawDome();drawChart()}
+
+function camera(){const f=Math.max(1,+$('#fl').value||20)*+$('#crop').value,a=Math.round(500/f),b=Math.round(300/f);
+  $('#exp').innerHTML=`<b>${a} s</b>Longest shutter by the 500 rule. For pin-sharp stars on a high-resolution sensor, keep it to ${b} s. Start at f/2.8 or wider and ISO 3200.`}
+
+/* the season: 365 nights, in chunks so the page stays responsive */
+let tok=0,season=[];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function buildSeason(){const my=++tok,start=nightOf(Date.now(),st.tz),out=[];let i=0;$('#next').hidden=true;
+  const step=()=>{if(my!==tok)return;for(const e=Math.min(i+24,365);i<e;i++){const ds=addDays(start,i),A=analyse(ds,10);let n=0;for(const s of A.S)if(s.use)n++;out.push({ds,h:n/6,mi:A.S[72].moon.illum})}
+    if(i===24||i>=365)renderNights(out);
+    if(i<365)setTimeout(step,0);else{out.forEach((n,j)=>{n.nm=n.mi<.06&&n.mi<=(out[j-1]?.mi??1)&&n.mi<=(out[j+1]?.mi??1)});season=out;renderSeason()}};setTimeout(step,20)}
+/* show only the rows that fit whole inside the list pane, so nothing sits clipped under the frame */
+function fitNights(){const pane=$('.app__pane--list'),ul=$('#nights');if(!pane||!ul)return;const lis=[...ul.children];lis.forEach(li=>li.hidden=false);
+  const lim=pane.getBoundingClientRect().bottom-8;for(const li of lis){if(li.getBoundingClientRect().bottom>lim)li.hidden=true}}
+function renderNights(out){const list=out.slice(0,30);fitNights.out=out;
+  $('#nights').innerHTML=list.map(n=>`<li><button type="button" data-d="${n.ds}" class="${n.ds===st.date?'is-on':''}"><span class="d">${fD(n.ds)}</span><span class="h">${n.h?n.h.toFixed(1)+' h':'none'}</span><span class="bar"><i style="width:${Math.min(100,n.h/7*100).toFixed(0)}%"></i></span><span class="m">Moon ${Math.round(n.mi*100)}%</span></button></li>`).join('');fitNights()}
+const shade=h=>{const p=Math.min(1,h/6);if(!h)return'#1a2240';const a=[26,34,64],b=[255,207,158];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*(.25+.75*p))).join(',')})`};
+let phoneGrid=false;
+/* on a phone the squares are too small to tap: the grid is a picture there, and the button below jumps to the next good night */
+function renderSeason(){phoneGrid=innerWidth<640;$('#sLoc').textContent=locName();const by=new Map();for(const n of season){const k=n.ds.slice(0,7);if(!by.has(k))by.set(k,[]);by.get(k).push(n)}
+  let h='',first=true;for(const[k,arr]of by){const[y,mo]=k.split('-').map(Number),best=arr.reduce((a,b)=>b.h>a.h?b:a),map={};arr.forEach(n=>map[+n.ds.slice(8)]=n);
+    h+=`<div class="mo">${MON[mo-1]}${first||mo===1?' '+String(y).slice(2):''}</div>`;first=false;
+    for(let d=1;d<=31;d++){const n=map[d];if(!n){h+='<span class="e"></span>';continue}
+      if(phoneGrid){h+=`<i data-d="${n.ds}" class="${n.ds===st.date?'sel ':''}${n.nm?'nm ':''}${n===best&&n.h>=.5?'top':''}" style="background:${shade(n.h)}"></i>`;continue}
+      h+=`<button type="button" data-d="${n.ds}" class="${n.ds===st.date?'sel ':''}${n.nm?'nm ':''}${n===best&&n.h>=.5?'top':''}" style="background:${shade(n.h)}" title="${fD(n.ds)}: ${n.h?n.h.toFixed(1)+' h usable':'no usable time'}, moon ${Math.round(n.mi*100)}%" aria-label="${fD(n.ds)}, ${n.h.toFixed(1)} hours"></button>`}}
+  $('#season-grid').innerHTML=h;
+  const nx=season.find(n=>n.h>=2),b=$('#next');if(nx){b.hidden=false;b.dataset.d=nx.ds;b.textContent=`See ${fD(nx.ds)}, ${nx.h.toFixed(1)} h`}}
+
+function setDate(ds,keepT){st.date=ds;$('#date').value=ds;buildNight();if(!keepT){st.live=false;st.t=st.best??l2u(ds,22,st.tz)}
+  for(const b of document.querySelectorAll('.season .sel'))b.classList.remove('sel');const c=document.querySelector(`.season [data-d="${ds}"]`);if(c)c.classList.add('sel');render()}
+function goNow(){st.live=true;st.t=Date.now();setDate(nightOf(st.t,st.tz),true)}
+function locChanged(){save();if(st.live)goNow();else setDate(st.date);buildSeason();drawPano()}
+const locSel=$('#loc');locSel.innerHTML=LOCS.map((l,i)=>`<option value="${i}">${l[0]}</option>`).join('')+'<option value="custom">Custom coordinates</option>';
+const tzs=(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):[]);for(const z of[...LOCS.map(l=>l[3]),myTz,st.tz])if(!tzs.includes(z))tzs.push(z);tzs.sort();
+$('#tz').innerHTML=tzs.map(z=>`<option>${z}</option>`).join('');
+function syncInputs(){locSel.value=st.loc;$('#lat').value=(+st.lat).toFixed(4);$('#lon').value=(+st.lon).toFixed(4);$('#tz').value=st.tz}
+syncInputs();
+locSel.addEventListener('change',()=>{st.loc=locSel.value;if(st.loc!=='custom'){const l=LOCS[+st.loc];st.lat=l[1];st.lon=l[2];st.tz=l[3]}syncInputs();locChanged()});
+for(const id of['lat','lon'])$('#'+id).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isNaN(v))return syncInputs();st[id]=Math.max(id==='lat'?-89.9:-180,Math.min(id==='lat'?89.9:180,v));st.loc='custom';syncInputs();locChanged()});
+$('#lat').addEventListener('paste',e=>{const m=(e.clipboardData.getData('text')||'').match(/(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)/);if(!m)return;e.preventDefault();st.lat=+m[1];st.lon=+m[2];st.loc='custom';syncInputs();locChanged()});
+$('#tz').addEventListener('change',e=>{st.tz=e.target.value;save();locChanged()});
+$('#date').addEventListener('change',e=>{if(e.target.value)setDate(e.target.value)});
+$('#ctl').addEventListener('submit',e=>e.preventDefault());
+$('#slider').addEventListener('input',e=>{st.live=false;st.t=st.A.t0+(+e.target.value)*3e5;render()});
+$('#now').addEventListener('click',goNow);
+$('#back').addEventListener('click',()=>{st.live=false;st.t=Math.max(st.A.t0,st.t-9e5);render()});
+$('#fwd').addEventListener('click',()=>{st.live=false;st.t=Math.min(st.A.t1,st.t+9e5);render()});
+$('#best').addEventListener('click',()=>{if(st.best){st.live=false;st.t=st.best;render()}});
+$('#plan').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){st.live=false;st.t=+b.dataset.t;render()}});
+$('#nights').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)setDate(b.dataset.d)});
+$('#season-grid').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){setDate(b.dataset.d);$('#planner').scrollIntoView()}});
+$('#next').addEventListener('click',e=>{setDate(e.currentTarget.dataset.d);$('#planner').scrollIntoView()});
+for(const id of['fl','crop'])$('#'+id).addEventListener('input',camera);
+const ch=$('#chart');let drag=false;
+const fromX=e=>{if(!cm)return;const r=ch.getBoundingClientRect(),f=(e.clientX-r.left-cm.m.l)/(cm.W-cm.m.l-cm.m.r);st.live=false;st.t=Math.max(st.A.t0,Math.min(st.A.t1,Math.round((cm.xa+f*(cm.xb-cm.xa))/3e5)*3e5));render()};
+ch.addEventListener('pointerdown',e=>{drag=true;try{ch.setPointerCapture(e.pointerId)}catch(_){}fromX(e)});
+ch.addEventListener('pointermove',e=>{if(drag)fromX(e)});
+ch.addEventListener('pointerup',()=>drag=false);ch.addEventListener('pointercancel',()=>drag=false);
+const domeRO=new ResizeObserver(()=>drawDome());domeRO.observe($('#dome'));
+const chartRO=new ResizeObserver(()=>drawChart());chartRO.observe(ch);
+const panoRO=new ResizeObserver(()=>drawPano());panoRO.observe($('#pano'));
+$('#hSlider').addEventListener('input',e=>{const n=heroNight();n.user=true;n.t=n.t0+e.target.value*3e5;drawPano()});
+const listRO=new ResizeObserver(()=>fitNights());listRO.observe($('.app__pane--list'));
+setInterval(()=>{drawPano();if(st.live){const t=Date.now();if(nightOf(t,st.tz)!==st.date){goNow()}else{st.t=t;render()}}},30000);
+camera();goNow();drawPano();buildSeason();
+}
+</script>
+</body>
+</html>
